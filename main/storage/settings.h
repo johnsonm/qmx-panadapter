@@ -26,6 +26,7 @@ typedef struct {
     float    zoom_factor;      // spectrum/waterfall zoom, 1.0=full, max 24.0
     uint8_t  brightness_pct;   // LCD backlight brightness, 0..100, default 100
     uint8_t  last_ui_mode;     // last UI mode: 0=Panadapter, 1=FT8 (default 0)
+    uint8_t  keypad_layout;    // 0=Tenkey (123 top), 1=Phone (789 top)
 } qmx_settings_t;
 
 // Initialise the settings module. Opens an NVS handle. Safe to call
@@ -72,6 +73,9 @@ void settings_set_brightness_pct(uint8_t pct);
 
 // Last UI mode: 0=Panadapter, 1=FT8 (debounced flush).
 void settings_set_last_ui_mode(uint8_t mode);
+
+// Keypad layout: 0=Tenkey (123 top), 1=Phone (789 top) (debounced flush).
+void settings_set_keypad_layout(uint8_t layout);
 
 // Force any pending writes to flash immediately. Call before reboot
 // if you want absolute certainty. Normally not needed.

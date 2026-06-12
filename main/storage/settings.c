@@ -30,6 +30,7 @@ static const char *TAG = "settings";
 #define KEY_ZOOM       "zoom"
 #define KEY_BRIGHTNESS "brightness"
 #define KEY_LAST_MODE  "last_mode"
+#define KEY_KP_LAYOUT  "kp_layout"
 
 // Defaults — must match the runtime defaults used elsewhere.
 #define DEF_DB_MIN      (-130.0f)
@@ -64,6 +65,7 @@ static const char *TAG = "settings";
 #define DIRTY_ZOOM      (1u << 13)
 #define DIRTY_BRIGHTNESS (1u << 14)
 #define DIRTY_LAST_MODE  (1u << 15)
+#define DIRTY_KP_LAYOUT  (1u << 16)
 
 // ---- Module state ------------------------------------------------------
 static bool             s_ready          = false;
@@ -153,6 +155,7 @@ static void flush_task(void *arg)
         if (dirty_local & DIRTY_COLORMAP)  nvs_set_u8(s_nvs, KEY_COLORMAP, snap.colormap_idx);
         if (dirty_local & DIRTY_BRIGHTNESS) nvs_set_u8(s_nvs, KEY_BRIGHTNESS, snap.brightness_pct);
         if (dirty_local & DIRTY_LAST_MODE)  nvs_set_u8(s_nvs, KEY_LAST_MODE,  snap.last_ui_mode);
+        if (dirty_local & DIRTY_KP_LAYOUT)  nvs_set_u8(s_nvs, KEY_KP_LAYOUT,  snap.keypad_layout);
 
         esp_err_t err = nvs_commit(s_nvs);
         if (err != ESP_OK) {
@@ -211,6 +214,7 @@ void settings_load_all(qmx_settings_t *out)
     out->colormap_idx = DEF_COLORMAP;
     out->brightness_pct = DEF_BRIGHTNESS;
     out->last_ui_mode = DEF_LAST_MODE;
+    out->keypad_layout = 0; // Default to phone
 
     if (!s_ready) {
         ESP_LOGW(TAG, "load_all: NVS not ready, using defaults");
@@ -231,6 +235,7 @@ void settings_load_all(qmx_settings_t *out)
     nvs_get_u8(s_nvs, KEY_COLORMAP, &out->colormap_idx);
     nvs_get_u8(s_nvs, KEY_BRIGHTNESS, &out->brightness_pct);
     nvs_get_u8(s_nvs, KEY_LAST_MODE, &out->last_ui_mode);
+    nvs_get_u8(s_nvs, KEY_KP_LAYOUT, &out->keypad_layout);
 
     // Strings: zero buffers first, then read length-bounded.
     out->wifi_ssid[0] = '\0';
@@ -410,6 +415,19 @@ void settings_set_last_ui_mode(uint8_t mode)
     s_pending.last_ui_mode = mode;
     xSemaphoreGive(s_mutex);
     mark_dirty(DIRTY_LAST_MODE);
+}
+
+void settings_set_keypad_layout(uint8_t layout)
+{
+    if (!s_ready) return;
+    xSemaphoreTake(s_mutex, portMAX_DELAY);
+    if (s_pending.keypad_layout == layout) {
+        xSemaphoreGive(s_mutex);
+        return;
+    }
+    s_pending.keypad_layout = layout;
+    xSemaphoreGive(s_mutex);
+    mark_dirty(DIRTY_KP_LAYOUT);
 }
 
 void settings_set_my_callsign(const char *call)

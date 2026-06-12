@@ -7,6 +7,7 @@ idf_component_register(
         "ui/identity_config.c"
         "ui/memory_modal.c"
         "ui/ui_mode.c"
+        "ui/keypad_modal.c"
         "ui/ft8_screen.c"
         "ui/ft8_screen_view.c"
         "ui/ft8_tx_modal.c"

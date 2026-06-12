@@ -17,6 +17,7 @@
 #include "wifi_config.h"
 #include "memory_modal.h"
 #include "identity_config.h"
+#include "keypad_modal.h"
 #include "iq_balance.h"
 #include "ui_mode.h"
 #include "ft8_screen.h"
@@ -659,11 +660,15 @@ static void build_top_bar(lv_obj_t *parent)
     lv_obj_add_flag(s_bw_label, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_add_event_cb(s_bw_label, bw_label_clicked_cb, LV_EVENT_CLICKED, NULL);
 
+    // s_freq_label: make the whole area clickable
     s_freq_label = lv_label_create(bar);
     lv_label_set_text(s_freq_label, "Center Freq: 14.074.000 Hz");
     lv_obj_set_style_text_color(s_freq_label, lv_color_hex(0xFFD76B), 0);
     lv_obj_set_style_text_font(s_freq_label, &lv_font_montserrat_24, 0);
     lv_obj_align(s_freq_label, LV_ALIGN_CENTER, 60, 0);
+    lv_obj_set_ext_click_area(s_freq_label, 20); // Add click padding
+    lv_obj_add_flag(s_freq_label, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(s_freq_label, (void (*)(lv_event_t *))keypad_modal_show, LV_EVENT_CLICKED, NULL);
 
     s_smeter_label = lv_label_create(bar);
     lv_label_set_text(s_smeter_label, "Signal: S0");
@@ -956,6 +961,7 @@ void ui_init(lv_display_t *disp)
     wifi_config_modal_init();
     memory_modal_init();
     identity_config_modal_init();
+    keypad_modal_init();
 
     // Pre-build the settings drawer at boot for the same reason. Drawer is
     // smaller than each modal (~30-50 objects) but still hit the cliff when

@@ -1,4 +1,5 @@
 #include "ft8_screen_view.h"
+#include "ui/keypad_modal.h"
 #include "ft8_screen.h"
 
 #include <stdio.h>
@@ -854,6 +855,9 @@ void ft8_screen_view_init(lv_obj_t *parent)
     lv_obj_set_style_text_color(s_lbl_freq, lv_color_hex(0xFFFFFF), 0);
     lv_obj_set_style_text_font(s_lbl_freq, &lv_font_montserrat_32, 0);
     lv_obj_set_pos(s_lbl_freq, 0, 80);
+    lv_obj_set_ext_click_area(s_lbl_freq, 20); // Add click padding
+    lv_obj_add_flag(s_lbl_freq, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_add_event_cb(s_lbl_freq, (void (*)(lv_event_t *))keypad_modal_show, LV_EVENT_CLICKED, NULL);
 
     s_lbl_utc = lv_label_create(s_left_pane);
     lv_label_set_text(s_lbl_utc, "--:--:-- UTC");
