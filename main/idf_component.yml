@@ -13,7 +13,7 @@ dependencies:
 
   espressif/esp-dsp: "^1.6.0"
 
-  lvgl/lvgl: "~9.2.0"
+  lvgl/lvgl: "^9.5.0"
   espressif/esp_wifi_remote:
     version: "0.8.5"
     rules:
